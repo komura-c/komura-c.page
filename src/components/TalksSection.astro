@@ -1,0 +1,58 @@
+---
+import { Image } from "astro:assets";
+import { BLOG_SITE_URL } from "../config";
+import ExternalLinkIcon from "../assets/external-link.svg";
+
+// The talk list itself lives on the blog so there is one place to update after each talk.
+const TALKS_URL = new URL("talks/", BLOG_SITE_URL).href;
+---
+
+<div id="talks">
+  <div class="container">
+    <div class="heading">
+      <h2 class="heading__title">Talks</h2>
+    </div>
+    <div class="talks-card">
+      <p class="talks-card__text">
+        Angular のコミュニティイベント「Startup Angular」を2021年から主催しています。<br />
+        登壇資料と主催イベントの一覧はブログにまとめています。
+      </p>
+      <a href={TALKS_URL} target="_blank" rel="noopener" class="talks-card__button">
+        登壇・イベント一覧を見る
+        <Image src={ExternalLinkIcon} width={20} height={20} alt="外部リンク" />
+      </a>
+    </div>
+  </div>
+</div>
+
+<style>
+  .talks-card {
+    color: #333;
+    background-color: #fff;
+    box-shadow: 0 18px 45px 0 rgba(0, 0, 0, 0.12);
+    border-radius: 4px;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 24px;
+    line-height: 1.8;
+    text-align: center;
+  }
+  .talks-card__text {
+    margin-bottom: 20px;
+  }
+  .talks-card__button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 24px;
+    border-radius: 999px;
+    color: #333;
+    font-weight: bold;
+    text-decoration: none;
+    border: 2px solid #fbbf5d;
+    transition-duration: 0.3s;
+  }
+  .talks-card__button:hover {
+    background-color: #fbbf5d;
+  }
+</style>
