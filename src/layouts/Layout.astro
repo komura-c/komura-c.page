@@ -1,17 +1,58 @@
 ---
+import { getImage } from "astro:assets";
+import SelfImage from "../assets/self.jpg";
+import { PERSON, PERSON_ID, SITE_DESCRIPTION, SITE_TITLE } from "../config";
+
 export interface Props {
   title: string;
   description: string;
   image?: string;
+  lang?: string;
+  /** schema.org type of the page: the top page is the author's ProfilePage. */
+  pageType?: "WebPage" | "ProfilePage";
 }
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
-const { title, description, image = "" } = Astro.props;
+// Pages without an image of their own share the profile photo. JPEG rather than WebP: some link
+// preview crawlers still skip WebP.
+const selfPhoto = await getImage({ src: SelfImage, width: 600, height: 600, format: "jpg" });
+const selfPhotoURL = new URL(selfPhoto.src, Astro.site).href;
+
+const { title, description, image, lang = "ja", pageType = "WebPage" } = Astro.props;
+const imageURL = image ? new URL(image, Astro.site).href : selfPhotoURL;
+
+const siteURL = new URL("/", Astro.site).href;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "Person", "@id": PERSON_ID, url: siteURL, image: selfPhotoURL, ...PERSON },
+    {
+      "@type": "WebSite",
+      "@id": `${siteURL}#website`,
+      name: SITE_TITLE,
+      description: SITE_DESCRIPTION,
+      url: siteURL,
+      inLanguage: "ja",
+      author: { "@id": PERSON_ID },
+      publisher: { "@id": PERSON_ID },
+    },
+    {
+      "@type": pageType,
+      "@id": `${canonicalURL.href}#webpage`,
+      url: canonicalURL.href,
+      name: title,
+      description,
+      inLanguage: lang,
+      isPartOf: { "@id": `${siteURL}#website` },
+      ...(pageType === "ProfilePage" && { mainEntity: { "@id": PERSON_ID } }),
+    },
+  ],
+};
 ---
 
 <!DOCTYPE html>
-<html lang="ja">
+<html lang={lang}>
   <head>
     <!-- Global Metadata -->
     <meta charset="utf-8" />
@@ -21,6 +62,9 @@ const { title, description, image = "" } = Astro.props;
 
     <!-- Canonical URL -->
     <link rel="canonical" href={canonicalURL} />
+    <link rel="sitemap" href="/sitemap.xml" />
+    <!-- Without max-image-preview:large, Google shows at most a thumbnail in Discover and results. -->
+    <meta name="robots" content="max-image-preview:large" />
 
     <!-- Primary Meta Tags -->
     <title>{title}</title>
@@ -28,18 +72,24 @@ const { title, description, image = "" } = Astro.props;
     <meta name="description" content={description} />
 
     <!-- Open Graph / Facebook -->
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content={Astro.url} />
+    <meta property="og:type" content={pageType === "ProfilePage" ? "profile" : "website"} />
+    <meta property="og:site_name" content={SITE_TITLE} />
+    <meta property="og:locale" content={lang === "ja" ? "ja_JP" : "en_US"} />
+    <meta property="og:url" content={canonicalURL} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={new URL(image, Astro.url)} />
+    <meta property="og:image" content={imageURL} />
+    <meta property="og:image:alt" content={title} />
 
-    <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:url" content={Astro.url} />
-    <meta property="twitter:title" content={title} />
-    <meta property="twitter:description" content={description} />
-    <meta property="twitter:image" content={new URL(image, Astro.url)} />
+    <!-- Twitter: the card spec defines these as name= tags, not property=. -->
+    <meta name="twitter:card" content={image ? "summary_large_image" : "summary"} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={imageURL} />
+    <meta name="twitter:image:alt" content={title} />
+
+    <!-- JSON.stringify leaves "<" as is, so a "</script>" in a title would end the tag early. -->
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, "\\u003c")} />
   </head>
   <body>
     <slot />

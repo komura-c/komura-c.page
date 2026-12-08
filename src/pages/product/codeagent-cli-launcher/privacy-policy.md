@@ -2,6 +2,7 @@
 layout: ../../../layouts/MarkdownLayout.astro
 title: "Privacy Policy — CodeAgent CLI Launcher"
 description: "Privacy policy for the CodeAgent CLI Launcher browser extension."
+lang: en
 ---
 
 # Privacy Policy — CodeAgent CLI Launcher
