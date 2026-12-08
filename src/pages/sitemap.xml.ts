@@ -1,7 +1,7 @@
 import type { APIContext } from "astro";
 
-// Written by hand rather than with @astrojs/sitemap: the site has two pages, and the integration
-// would also list /blog/, whose pages only exist as 301 redirects to the blog (public/_redirects).
+// Written by hand rather than with @astrojs/sitemap: the site has two pages, which does not warrant
+// another dependency. Add a path here when a page is added.
 const paths = ["/", "/product/codeagent-cli-launcher/privacy-policy/"];
 
 export function GET(context: APIContext) {
