@@ -11,7 +11,11 @@ import MusicsSection from "../components/MusicsSection.astro";
 import TalksSection from "../components/TalksSection.astro";
 ---
 
-<Layout title={SITE_TITLE} description={SITE_DESCRIPTION}>
+<Layout
+  title={`komura-c / Yuki Ishii | ${SITE_TITLE}`}
+  description={SITE_DESCRIPTION}
+  pageType="ProfilePage"
+>
   <ProfileSection />
   <TopHeader />
   <ScrollGuide />

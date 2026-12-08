@@ -1,2 +1,4 @@
 User-Agent: *
 Disallow:
+
+Sitemap: https://komura-c.page/sitemap.xml
